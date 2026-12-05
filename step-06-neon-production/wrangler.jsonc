@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The day this step was created (UTC). Node.js compatibility is on by default
+  // for dates from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-05",
+  // Publish on <name>.<subdomain>.workers.dev so Claude and ChatGPT can reach /mcp.
+  "workers_dev": true,
+  // Deduplicate Zod 4 across @modelcontextprotocol/server ("zod/v4") and
+  // Better Auth / app code ("zod") so esbuild bundles a single copy of Zod.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Public Worker origin used by Better Auth for OAuth issuer and discovery URLs.
+  // Overridden locally by BETTER_AUTH_URL in .dev.vars during `npm run dev`.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.muhammadhuzaifa.workers.dev"
+  },
+  // Dedicated D1 database used exclusively for Better Auth sign-in & company tables.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "3f27442a-0523-44cf-b4ce-d33e47f3c816",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Pooled Postgres connection to Neon `step-06` production branch as the
+  // least-privilege `stockroom_app` (`NOBYPASSRLS`) role, with query caching disabled.
+  // Local `npm run dev` reads `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`
+  // from git-ignored `.dev.vars` — never commit credentials here.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "da799b9b6f0e4728bba50dfdb09e460e"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,14 @@
+# Copy this file to `.dev.vars` (which is git-ignored) for local development.
+# Generate a strong random secret (32+ characters), e.g.:
+#   node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64url"))'
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
+# Public origin of this Worker (`http://127.0.0.1:8787` during `npm run dev`).
+BETTER_AUTH_URL=http://127.0.0.1:8787
+# Direct Neon Postgres owner connection string for your `step-06-dev` branch (used by `npm run db:migrate`, `npm run db:seed`, and tests).
+DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+# Neon `step-06` production branch owner URL (used only by `npm run db:migrate -- --prod`, `npm run db:seed -- --prod`, and Hyperdrive setup).
+PROD_DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-prod-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+# Password assigned by `npm run db:migrate` to the least-privilege `stockroom_app` (`NOBYPASSRLS`) SQL role.
+CONNECTOR_PASSWORD=replace-with-at-least-24-random-characters
+# Local Hyperdrive binding target (`stockroom_app` on `step-06-dev`) used by `npm run dev` — automatically synced by `npm run db:migrate`.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_app:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
