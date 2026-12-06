@@ -1,0 +1,57 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // The day this step was created (UTC). Node.js compatibility is on by default
+  // for dates from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-06",
+  // Publish on <name>.<subdomain>.workers.dev so Claude and ChatGPT can reach /mcp.
+  "workers_dev": true,
+  // Deduplicate Zod 4 across @modelcontextprotocol/server ("zod/v4") and
+  // Better Auth / app code ("zod") so esbuild bundles a single copy of Zod.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Public Worker origin used by Better Auth for OAuth issuer and discovery URLs.
+  // Overridden locally by BETTER_AUTH_URL in .dev.vars during `npm run dev`.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.muhammadhuzaifa.workers.dev"
+  },
+  // Dedicated D1 database for Better Auth sign-in, organization memberships,
+  // invitations, per-company SSO providers, and the `tenants` tier routing table.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "4ddc4b0e-5c41-4d94-9756-489d366d20ef",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Dedicated Workers KV namespace for tenant-scoped caches (`org:<orgId>:settings`)
+  // and tenant-scoped account notes (`org:<orgId>:user:<userId>:note:<id>`).
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "885b666542714f8097bfe895574db8a8"
+    }
+  ],
+  // Two Hyperdrive configs (both with query caching disabled, connecting as `stockroom_app`
+  // with `NOBYPASSRLS`):
+  //   1. `HYPERDRIVE`            -> shared-tier Neon database (`neondb`)
+  //   2. `HYPERDRIVE_ENTERPRISE` -> enterprise-tier dedicated Neon database (`stockroom_enterprise`)
+  // Real IDs are populated by `npm run hyperdrive:setup`.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "d3d775d802124da8b117e91d286f8ccb"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "0670b8de25614ab094b13285ad7556d3"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
