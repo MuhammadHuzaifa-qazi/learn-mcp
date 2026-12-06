@@ -1,0 +1,26 @@
+# Copy this file to `.dev.vars` (which is git-ignored) for local development.
+# Generate a strong random secret (32+ characters), e.g.:
+#   node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64url"))'
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
+# Public origin of this Worker (`http://127.0.0.1:8787` during `npm run dev`).
+BETTER_AUTH_URL=http://127.0.0.1:8787
+# Direct Neon Postgres owner connection string for your `step-08-dev` shared database (`neondb`).
+DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+# Optional explicit owner URL for the dedicated enterprise dev database. When omitted, `npm run db:migrate:all`
+# automatically creates and migrates `stockroom_enterprise` on the same `step-08-dev` Neon branch.
+ENTERPRISE_DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/stockroom_enterprise?sslmode=require
+# Neon `step-08` production branch owner URL (`neondb`) used only by `npm run db:migrate:all -- --prod`, `npm run db:seed -- --prod`, and Hyperdrive setup.
+PROD_DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-prod-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+# Optional explicit owner URL for the dedicated enterprise production database (`stockroom_enterprise` on `step-08` branch).
+PROD_ENTERPRISE_DATABASE_URL=postgresql://neondb_owner:replace-with-password@ep-prod-example-123456.ap-southeast-1.aws.neon.tech/stockroom_enterprise?sslmode=require
+# Password assigned by `npm run db:migrate:all` to the least-privilege `stockroom_app` (`NOBYPASSRLS`) SQL role across all tenant databases.
+CONNECTOR_PASSWORD=replace-with-at-least-24-random-characters
+# Local Hyperdrive binding targets (`stockroom_app` on `step-08-dev`) used by `npm run dev` — automatically synced by `npm run db:migrate:all`.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_app:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_app:replace-with-password@ep-example-123456.ap-southeast-1.aws.neon.tech/stockroom_enterprise?sslmode=require
+# Workers AI REST credentials used ONLY by local `npm run embed` and `npm run eval:retrieval`.
+# Named `WORKERS_AI_API_TOKEN` (NOT `CLOUDFLARE_API_TOKEN`) so Wrangler does not pick it up for deploys.
+WORKERS_AI_ACCOUNT_ID=replace-with-your-cloudflare-account-id
+WORKERS_AI_API_TOKEN=replace-with-workers-ai-read-run-token
+# Optional 0..1 similarity threshold override for search_sales_policy (defaults to 0.62 for bge-m3).
+# SEARCH_SIMILARITY_THRESHOLD=0.62

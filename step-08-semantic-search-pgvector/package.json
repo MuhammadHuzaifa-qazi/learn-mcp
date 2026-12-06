@@ -1,0 +1,44 @@
+{
+  "name": "learn-mcp-step-08",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 08: Multi-tenant Stockroom sales MCP server on Cloudflare Workers + Better Auth (D1 + SSO) + Workers KV + tiered Hyperdrive routing (shared Neon RLS database and dedicated enterprise Neon database) with cross-tenant isolation suite.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.dev.vars ./node_modules/wrangler/bin/wrangler.js dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:migrate:all": "node scripts/migrate.ts --all",
+    "db:seed": "node scripts/seed-company.ts",
+    "embed": "node scripts/embed.ts",
+    "eval:retrieval": "node scripts/eval-retrieval.ts",
+    "explain": "node scripts/explain-index.ts",
+    "hyperdrive:setup": "node scripts/setup-hyperdrive.ts",
+    "secrets:sync": "node scripts/sync-worker-secrets.ts",
+    "tenants:demo": "node scripts/setup-demo-tenants.ts",
+    "auth:generate": "auth generate --config auth.cli.ts --output migrations/0001_better_auth.sql --yes",
+    "auth:migrate:local": "wrangler d1 migrations apply learn-mcp-step-08-auth --local -y",
+    "auth:migrate:remote": "wrangler d1 migrations apply learn-mcp-step-08-auth --remote -y"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@better-auth/sso": "1.7.29",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.29",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  }
+}
