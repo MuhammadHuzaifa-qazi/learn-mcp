@@ -1,0 +1,53 @@
+{
+  "name": "learn-mcp-step-13",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 13: Multi-tenant Stockroom sales MCP app with Cloudflare Workflows durable year-end sales report generation (paginated Neon reads, idempotent saves, waitForEvent manager approval, runtime authority re-checks), Cloudflare Queues, per-user UserState Durable Objects, Skills over MCP, React MCP Apps widgets, Better Auth (D1 + SSO), Workers KV, Neon Postgres RLS + Hyperdrive, and pgvector semantic search.",
+  "scripts": {
+    "build:widgets": "node scripts/build-widgets.ts",
+    "dev": "npm run build:widgets && node --env-file-if-exists=.dev.vars ./node_modules/wrangler/bin/wrangler.js dev",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "typecheck": "npm run build:widgets && wrangler types && tsc && tsc -p tsconfig.widgets.json",
+    "test": "npm run build:widgets && vitest run",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:migrate:all": "node scripts/migrate.ts --all",
+    "db:seed": "node scripts/seed-company.ts",
+    "embed": "node scripts/embed.ts",
+    "eval:retrieval": "node scripts/eval-retrieval.ts",
+    "explain": "node scripts/explain-index.ts",
+    "hyperdrive:setup": "node scripts/setup-hyperdrive.ts",
+    "secrets:sync": "node scripts/sync-worker-secrets.ts",
+    "tenants:demo": "node scripts/setup-demo-tenants.ts",
+    "auth:generate": "auth generate --config auth.cli.ts --output migrations/0001_better_auth.sql --yes",
+    "auth:migrate:local": "wrangler d1 migrations apply learn-mcp-step-13-auth --local -y",
+    "auth:migrate:remote": "wrangler d1 migrations apply learn-mcp-step-13-auth --remote -y"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/sso": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "auth": "1.7.30",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  }
+}
