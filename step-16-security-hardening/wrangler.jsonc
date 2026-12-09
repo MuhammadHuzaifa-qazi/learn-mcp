@@ -1,0 +1,137 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-16",
+  "main": "src/index.ts",
+  // Newest UTC compatibility_date supported by the pinned workerd runtime (Node.js
+  // compatibility is on by default for dates from 2026-08-04, so no nodejs_compat flag is needed).
+  // The pinned local workerd in Wrangler 4.170 supports through 2026-12-06.
+  // Keep this date until the runtime package is upgraded to a later workerd.
+  "compatibility_date": "2026-12-06",
+  // Publish on <name>.<subdomain>.workers.dev so Claude and ChatGPT can reach /mcp.
+  "workers_dev": true,
+  // Deduplicate Zod 4 across @modelcontextprotocol/server ("zod/v4") and
+  // Better Auth / app code ("zod") so esbuild bundles a single copy of Zod.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // Public Worker origin used by Better Auth for OAuth issuer and discovery URLs.
+  // Overridden locally by BETTER_AUTH_URL in .dev.vars during `npm run dev`.
+  // Update `<your-subdomain>` once deployed on your Cloudflare account.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-16.muhammadhuzaifa1.workers.dev"
+  },
+  // Dedicated D1 database for Better Auth sign-in, organization memberships,
+  // invitations, per-company SSO providers, and the `tenants` tier routing table.
+  // Populate `database_id` after running `npx wrangler d1 create learn-mcp-step-16-auth`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-16-auth",
+      "database_id": "28b6e04c-84b3-46cc-9d2e-4c3974c9af3c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Dedicated Workers KV namespace for tenant-scoped caches (`org:<orgId>:settings`,
+  // `org:<orgId>:playbook`) and tenant-scoped account notes (`org:<orgId>:user:<userId>:note:<id>`).
+  // Populate `id` after running `npx wrangler kv namespace create TENANT_KV`.
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_KV",
+      "id": "00ac242d08ef4ec1bdb423b9a9905da8"
+    }
+  ],
+  // Two Hyperdrive configs (both with query caching disabled, connecting as `stockroom_app`
+  // with `NOBYPASSRLS`):
+  //   1. `HYPERDRIVE`            -> shared-tier Neon database (`neondb`)
+  //   2. `HYPERDRIVE_ENTERPRISE` -> enterprise-tier dedicated Neon database (`stockroom_enterprise`)
+  // Real IDs for Step 16 are populated by `npm run hyperdrive:setup`.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "fa27c0c17dfc496288e3a174ee8fde3a"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "a5e3af83f3d140ecb6c702b33f9080e0"
+    }
+  ],
+  // Workers AI binding: embeds policy passages, questions and product descriptions with
+  // `@cf/baai/bge-m3` (1,024 dimensions). Same model on both sides of every search.
+  "ai": {
+    "binding": "AI"
+  },
+  // Per-user strongly consistent Durable Object for draft orders, write-tool
+  // rate limits, and 24-hour draft cleanup alarms.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  // Cloudflare Queues (step-scoped names so later steps never steal earlier steps' messages).
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "learn-mcp-step-16-order-imports"
+      },
+      {
+        "binding": "EVENT_DELIVERY_QUEUE",
+        "queue": "learn-mcp-step-16-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-16-order-imports",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-16-order-imports-dlq",
+        "max_concurrency": 2
+      },
+      {
+        "queue": "learn-mcp-step-16-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 1,
+        "max_concurrency": 1
+      },
+      {
+        "queue": "learn-mcp-step-16-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-16-events-dlq",
+        "max_concurrency": 2
+      },
+      {
+        "queue": "learn-mcp-step-16-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 1,
+        "max_concurrency": 1
+      }
+    ]
+  },
+  // Cloudflare Workflows (Step 16): durable multi-step year-end sales report generation
+  // with manager approval via `step.waitForEvent`.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-16-generate-sales-report",
+      "binding": "SALES_REPORT_WORKFLOW",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
