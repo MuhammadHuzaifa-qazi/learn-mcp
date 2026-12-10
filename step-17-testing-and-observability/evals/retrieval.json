@@ -1,0 +1,117 @@
+{
+  "description": "Fixed 12-question policy retrieval set (6 per company: 5 answered + 1 abstain) plus 3 product-code comparison questions.",
+  "policyQuestions": [
+    {
+      "id": "kd-1",
+      "orgId": "org_karachi_dist_shared",
+      "question": "Can I give a 5% discount to a new customer on their first order?",
+      "abstain": false,
+      "expectedDocumentId": "discounts",
+      "expectedLine": 1
+    },
+    {
+      "id": "kd-2",
+      "orgId": "org_karachi_dist_shared",
+      "question": "Who approves a discount higher than 10%?",
+      "abstain": false,
+      "expectedDocumentId": "discounts",
+      "expectedLine": 3
+    },
+    {
+      "id": "kd-3",
+      "orgId": "org_karachi_dist_shared",
+      "question": "What is our returns rule for opened items?",
+      "abstain": false,
+      "expectedDocumentId": "returns",
+      "expectedLine": 2
+    },
+    {
+      "id": "kd-4",
+      "orgId": "org_karachi_dist_shared",
+      "question": "Can perishable cold-chain goods be returned after delivery?",
+      "abstain": false,
+      "expectedDocumentId": "returns",
+      "expectedLine": 4
+    },
+    {
+      "id": "kd-5",
+      "orgId": "org_karachi_dist_shared",
+      "question": "When do shipments stop if an invoice is unpaid?",
+      "abstain": false,
+      "expectedDocumentId": "credit-terms",
+      "expectedLine": 3
+    },
+    {
+      "id": "kd-6",
+      "orgId": "org_karachi_dist_shared",
+      "question": "What is the employee travel reimbursement limit for flights?",
+      "abstain": true
+    },
+    {
+      "id": "ie-1",
+      "orgId": "org_indus_retail_ent",
+      "question": "Can I give a 15% discount to a new customer on their first order?",
+      "abstain": false,
+      "expectedDocumentId": "discounts",
+      "expectedLine": 1
+    },
+    {
+      "id": "ie-2",
+      "orgId": "org_indus_retail_ent",
+      "question": "What discount can a contract customer receive?",
+      "abstain": false,
+      "expectedDocumentId": "discounts",
+      "expectedLine": 2
+    },
+    {
+      "id": "ie-3",
+      "orgId": "org_indus_retail_ent",
+      "question": "What restocking fee applies when returning opened items?",
+      "abstain": false,
+      "expectedDocumentId": "returns",
+      "expectedLine": 2
+    },
+    {
+      "id": "ie-4",
+      "orgId": "org_indus_retail_ent",
+      "question": "How soon must damaged goods be reported with photos?",
+      "abstain": false,
+      "expectedDocumentId": "returns",
+      "expectedLine": 3
+    },
+    {
+      "id": "ie-5",
+      "orgId": "org_indus_retail_ent",
+      "question": "How many days of credit terms do approved customers get?",
+      "abstain": false,
+      "expectedDocumentId": "credit-terms",
+      "expectedLine": 1
+    },
+    {
+      "id": "ie-6",
+      "orgId": "org_indus_retail_ent",
+      "question": "What is the company dress code for office visitors?",
+      "abstain": true
+    }
+  ],
+  "productCodeQuestions": [
+    {
+      "id": "sku-1",
+      "orgId": "org_karachi_dist_shared",
+      "query": "SKU-SAFFRON-50G",
+      "expectedSku": "SKU-SAFFRON-50G"
+    },
+    {
+      "id": "sku-2",
+      "orgId": "org_karachi_dist_shared",
+      "query": "SKU-TEA-900G",
+      "expectedSku": "SKU-TEA-900G"
+    },
+    {
+      "id": "sku-3",
+      "orgId": "org_indus_retail_ent",
+      "query": "SKU-RICE-25KG",
+      "expectedSku": "SKU-RICE-25KG"
+    }
+  ]
+}

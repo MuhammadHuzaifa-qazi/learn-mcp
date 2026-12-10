@@ -1,0 +1,12 @@
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
+SECURITY_HMAC_SECRET=replace-with-a-second-random-secret
+DATABASE_URL=postgresql://owner:password@ep-example.neon.tech/neondb?sslmode=require
+ENTERPRISE_DATABASE_URL=postgresql://owner:password@ep-example.neon.tech/stockroom_enterprise?sslmode=require
+PROD_DATABASE_URL=postgresql://owner:password@ep-example.neon.tech/neondb?sslmode=require
+PROD_ENTERPRISE_DATABASE_URL=postgresql://owner:password@ep-example.neon.tech/stockroom_enterprise?sslmode=require
+CONNECTOR_PASSWORD=replace-with-at-least-24-random-characters
+EMBEDDER_MODE=test
+# Optional for the automated eval runner; keep real values in the ignored .dev.vars.
+ANTHROPIC_API_KEY=replace-with-anthropic-api-key
+EVAL_MCP_URL=https://learn-mcp-step-17.example.workers.dev/mcp
+EVAL_MCP_TOKEN=replace-with-short-lived-eval-token
