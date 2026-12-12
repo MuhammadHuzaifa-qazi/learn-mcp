@@ -1,0 +1,4 @@
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
+SECURITY_HMAC_SECRET=replace-with-a-different-32-character-random-value
+# Set the local Hyperdrive connection to the limited inventory_app role.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=

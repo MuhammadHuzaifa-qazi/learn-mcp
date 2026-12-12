@@ -1,0 +1,48 @@
+{
+  "name": "learn-mcp-step-21",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stockroom Inventory, a multi-tenant MCP app for inventory and purchasing.",
+  "scripts": {
+    "build:widgets": "node scripts/build-widgets.ts",
+    "dev": "npm run build:widgets && cf dev",
+    "build": "npm run build:widgets && cf build",
+    "deploy": "node scripts/check-deploy.ts production && npm run build:widgets && cf build --mode production && cf deploy --prebuilt --mode production --secrets-file .dev.vars.production",
+    "deploy:staging": "node scripts/check-deploy.ts staging && npm run build:widgets && cf build --mode staging && cf deploy --prebuilt --mode staging --secrets-file .dev.vars",
+    "typecheck": "npm run build:widgets && cf workers types && tsc && tsc -p tsconfig.widgets.json",
+    "test": "npm run build:widgets && node --env-file-if-exists=.cloudflare/postgres-test.env --env-file-if-exists=.env.inventory-admin node_modules/vitest/vitest.mjs run",
+    "db:migrate": "node --env-file-if-exists=.env.inventory-admin scripts/migrate.ts",
+    "hyperdrive:setup": "node scripts/setup-hyperdrive.ts",
+    "db:seed": "node --env-file-if-exists=.env.inventory-admin scripts/seed.ts",
+    "smoke": "node scripts/mcp-smoke.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "jose": "6.3.0",
+    "@better-auth/core": "1.7.30"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "cf": "^1.0.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  }
+}

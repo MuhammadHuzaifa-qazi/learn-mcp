@@ -18,3 +18,4 @@ coverage/
 
 # OS and editor clutter
 .DS_Store
+.claude/settings.local.json

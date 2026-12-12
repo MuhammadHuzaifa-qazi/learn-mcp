@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": ["node", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": [".cloudflare/types", "src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts", "vitest.config.ts", "cloudflare.config.ts"]
+}

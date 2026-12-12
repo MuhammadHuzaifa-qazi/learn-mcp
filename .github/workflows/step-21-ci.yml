@@ -1,0 +1,114 @@
+name: Step 21 Inventory
+
+on:
+  pull_request:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: Deploy to production after the staging smoke check
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: inventory
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d inventory"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 10
+    env:
+      INVENTORY_OWNER_DATABASE_URL: postgresql://postgres:ci-only-postgres-password@127.0.0.1:5432/inventory
+      INVENTORY_TEST_OWNER_DATABASE_URL: postgresql://postgres:ci-only-postgres-password@127.0.0.1:5432/inventory
+      INVENTORY_APP_PASSWORD: ci-only-inventory-app-password
+      INVENTORY_TEST_APP_DATABASE_URL: postgresql://inventory_app:ci-only-inventory-app-password@127.0.0.1:5432/inventory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy-staging:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: inventory-staging
+    concurrency: step-21-staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      INVENTORY_STAGING_D1_ID: ${{ vars.INVENTORY_D1_ID }}
+      INVENTORY_STAGING_HYPERDRIVE_ID: ${{ vars.INVENTORY_HYPERDRIVE_ID }}
+      INVENTORY_STAGING_ORIGIN: ${{ vars.INVENTORY_ORIGIN }}
+      INVENTORY_OWNER_DATABASE_URL: ${{ secrets.INVENTORY_OWNER_DATABASE_URL }}
+      INVENTORY_APP_PASSWORD: ${{ secrets.INVENTORY_APP_PASSWORD }}
+      INVENTORY_SMOKE_TOKEN: ${{ secrets.INVENTORY_SMOKE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npx cf d1 migrations apply "$INVENTORY_STAGING_D1_ID" --mode staging --dir migrations
+      - run: npm run deploy:staging
+      - run: npm run smoke -- "$INVENTORY_STAGING_ORIGIN/mcp"
+
+  deploy-production:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: inventory-production
+    concurrency: step-21-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      INVENTORY_PRODUCTION_D1_ID: ${{ vars.INVENTORY_D1_ID }}
+      INVENTORY_PRODUCTION_HYPERDRIVE_ID: ${{ vars.INVENTORY_HYPERDRIVE_ID }}
+      INVENTORY_PRODUCTION_ORIGIN: ${{ vars.INVENTORY_ORIGIN }}
+      INVENTORY_OWNER_DATABASE_URL: ${{ secrets.INVENTORY_OWNER_DATABASE_URL }}
+      INVENTORY_APP_PASSWORD: ${{ secrets.INVENTORY_APP_PASSWORD }}
+      INVENTORY_SMOKE_TOKEN: ${{ secrets.INVENTORY_SMOKE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npx cf d1 migrations apply "$INVENTORY_PRODUCTION_D1_ID" --mode production --dir migrations
+      - run: npm run deploy
+      - run: npm run smoke -- "$INVENTORY_PRODUCTION_ORIGIN/mcp"
