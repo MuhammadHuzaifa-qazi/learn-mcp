@@ -23,6 +23,21 @@ cf workers secrets update SECURITY_HMAC_SECRET --mode staging
 
 The [CI workflow](../.github/workflows/step-21-ci.yml) uses disposable Postgres for verification, deploys staging from main, and offers production promotion through a manual action. Configure the `inventory-staging` and `inventory-production` GitHub environments with the D1 and Hyperdrive IDs, the environment origin, the Cloudflare account ID, a scoped Cloudflare API token, and the appropriate Neon migration secret. Cloudflare Worker secrets remain at Cloudflare. Set repository environment deployment protection before releasing production.
 
+In GitHub **Settings → Environments**, create `inventory-staging` and add these exact names. Repeat for `inventory-production` using its own resources before promoting.
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | Scoped token for the intended account's Worker deployment, D1 migrations and bindings |
+| Secret | `INVENTORY_OWNER_DATABASE_URL` | Owner connection string for this environment's Neon branch |
+| Secret | `INVENTORY_APP_PASSWORD` | Existing limited-role password; required when provisioning a new branch (24+ characters) |
+| Secret, optional | `INVENTORY_SMOKE_TOKEN` | Valid OAuth access token for authenticated smoke checks; without it only OAuth discovery/challenge is checked |
+| Variable | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+| Variable | `INVENTORY_D1_ID` | This environment's D1 database ID |
+| Variable | `INVENTORY_HYPERDRIVE_ID` | Hyperdrive ID pointing to this environment's limited database role |
+| Variable | `INVENTORY_ORIGIN` | HTTPS Worker origin, without `/mcp` or a trailing slash |
+
+The workflow maps these environment variable names to the staging/production names used by the config. Its preflight reports missing names without printing values. CI deploys use secrets already provisioned at Cloudflare and do not read `.dev.vars` or `.dev.vars.production`. Provision both Worker secrets before the first CI deployment. Never upload local credential files to git or paste their contents into a workflow.
+
 ## Rollback
 
 Roll back the Worker to the previous version in Cloudflare Deployments. Run the smoke test against the rolled-back endpoint. Future migrations should preserve compatibility with the prior Worker. If business data needs recovery, investigate on an isolated Neon restore branch, confirm the recovery point with the client, and switch the production binding only after checking the recovered tenant data and orders. Keep D1 recovery separate from Neon recovery.

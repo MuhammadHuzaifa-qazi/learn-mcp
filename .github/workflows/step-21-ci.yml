@@ -79,10 +79,13 @@ jobs:
           node-version: "26"
           cache: npm
           cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Check staging deployment settings
+        run: node scripts/check-ci-env.ts staging
       - run: npm ci
       - run: npm run db:migrate
       - run: npx cf d1 migrations apply "$INVENTORY_STAGING_D1_ID" --mode staging --dir migrations
-      - run: npm run deploy:staging
+      # Worker secrets already live at Cloudflare; local .dev.vars is never in git.
+      - run: node scripts/check-deploy.ts staging && npm run build:widgets && npx cf build --mode staging && npx cf deploy --prebuilt --mode staging
       - run: npm run smoke -- "$INVENTORY_STAGING_ORIGIN/mcp"
 
   deploy-production:
@@ -107,8 +110,10 @@ jobs:
           node-version: "26"
           cache: npm
           cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Check production deployment settings
+        run: node scripts/check-ci-env.ts production
       - run: npm ci
       - run: npm run db:migrate
       - run: npx cf d1 migrations apply "$INVENTORY_PRODUCTION_D1_ID" --mode production --dir migrations
-      - run: npm run deploy
+      - run: node scripts/check-deploy.ts production && npm run build:widgets && npx cf build --mode production && npx cf deploy --prebuilt --mode production
       - run: npm run smoke -- "$INVENTORY_PRODUCTION_ORIGIN/mcp"
