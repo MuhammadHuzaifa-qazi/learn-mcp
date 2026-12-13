@@ -75,11 +75,15 @@ The submitted screenshots show all four MCP Apps screens in Claude and ChatGPT: 
 
 The remaining open purchase order worth $2.50 is separate from the two received demo orders. Claude's workflow report identifies it as `592ee38f-e210-4f4a-95e1-254ee6d4f738`. It explains why the dashboards still show one open order after the demonstrated receipts.
 
+### Project defence
+
+[Watch the Step 21 defence video](https://drive.google.com/file/d/16X68S65dQywwDkkH5D7JKh5y9AtVccEr/view?usp=sharing).
+
 ### Remaining submission evidence
 
 - Live second-company isolation: connect as another company, verify its separate stock, and show that a first-company order cannot be read. Automated/local isolation checks passed, but these screenshots cover only one company.
 - Complete the 25-case client evaluation and update [evals/results.md](evals/results.md). The current captures do not prove pagination, staff write rejection, cancellation, duplicate-receipt protection, or every negative case in the evaluation set.
-- Record the three-minute demo and project defense, and add their links here.
+- Add the three-minute demo recording link here.
 - Complete the client/classmate discovery session and acceptance record in [CLIENT.md](CLIENT.md). Operator screenshots alone are not client acceptance.
 - Add the release/tag link after reviewing, committing, tagging `step-21-done` and pushing in GitHub Desktop.
 - Review the reflection below in the learner's own words before submission.

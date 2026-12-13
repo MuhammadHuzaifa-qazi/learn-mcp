@@ -56,9 +56,12 @@ The same safe, read-only verification prompt was run after connecting the produc
 - [ChatGPT settings, sales summary and tenant checks](./chatgpt3.png)
 - [ChatGPT invalid-input rejection and order-form result](./chatgpt4.png)
 
+## Project defence
+
+[Watch the Step 18 defence video](https://drive.google.com/file/d/14vD75A9amy6eDlIf4FDWDoa4G8cEwsFy/view?usp=sharing).
+
 ## Remaining submission items
 
-- Add the short project-defence recording link here before submitting.
 - After reviewing this evidence, create the `step-18-done` tag and push it from GitHub Desktop.
 - Resolve the external Neon/Hyperdrive Vitest connection and rerun the full test suite before treating automated testing as fully complete.
 

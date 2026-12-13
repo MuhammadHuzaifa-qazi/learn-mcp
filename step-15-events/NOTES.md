@@ -33,7 +33,7 @@ The fresh ChatGPT screenshot shows the connected server's OrdersTable and the ne
 
 Native Events support remains client-dependent: Claude's current support status does not expose native Events delivery, while the portable `list_recent_events` fallback is verified above. The server still implements poll, push and webhook adapters, Queue delivery, tenant envelopes and duplicate protection; the live client evidence claims only the fallback path.
 
-Project-defence link: add the recording URL here before submitting the step.
+Project-defence link: [Watch the Step 15 defence video](https://drive.google.com/file/d/1r_HODMIQ4E6bUnNnc2N-us9Z0DAL23qP/view?usp=sharing).
 
 ## Reflection
 
